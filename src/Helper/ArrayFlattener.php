@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Fiedsch\Pathdumper\Helper;
 
+use Symfony\Component\Serializer\Normalizer\ObjectNormalizer;
+
 class ArrayFlattener
 {
     /**
@@ -19,6 +21,10 @@ class ArrayFlattener
             if (is_scalar($data[$k]) || null === $data[$k]) {
                 $result[$newKey] = $data[$k];
             } else {
+                // handle objects by converting them to arrays first
+                if (is_object($data[$k])) {
+                    $data[$k] = self::objectToArray($data[$k]);
+                }
                 if (is_array($data[$k])) {
                     if (empty($data[$k])) {
                         $result[$newKey] = [];
@@ -30,5 +36,21 @@ class ArrayFlattener
                 }
             }
         }
+    }
+
+    /**
+     * Handle objects by converting their public data and methods to an array structure
+     * Use Symfony's ObjectNormalizer so we obtain, what can be used in Twig (public variables, getters, hasers, isers)
+     * See also https://twig.symfony.com/doc/3.x/templates.html#dot_operator
+     */
+    protected static function objectToArray(object $object): array
+    {
+        $normalizer = new ObjectNormalizer();
+        $asArray = $normalizer->normalize($object);
+
+        $result = [];
+        self::getReducedArray($asArray, $result);
+
+        return $result;
     }
 }
