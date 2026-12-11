@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Fiedsch\Pathdumper\Helper;
 
 use Symfony\Component\Serializer\Normalizer\ObjectNormalizer;
+use Symfony\Component\Serializer\Serializer;
 
 class ArrayFlattener
 {
@@ -45,8 +46,8 @@ class ArrayFlattener
      */
     protected static function objectToArray(object $object): array
     {
-        $normalizer = new ObjectNormalizer();
-        $asArray = $normalizer->normalize($object);
+        $serializer = new Serializer([new ObjectNormalizer()]);
+        $asArray = $serializer->normalize($object);
 
         $result = [];
         self::getReducedArray($asArray, $result);
